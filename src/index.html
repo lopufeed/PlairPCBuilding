@@ -1,0 +1,17 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172e47"><meta name="description" content="Сборка ПК в браузере"><title>Сборка ПК</title><style>__STYLE__</style></head><body><main id="app" class="workshop">
+<h1 class="sr-only">Сборка ПК</h1>
+<audio id="background-music" src="__MUSIC__" loop preload="none"></audio>
+<div id="viewport" tabindex="0" role="group" aria-label="Верстак с деталями вокруг корпуса">
+ <div class="desk-controls">
+  <button id="assembly" class="desk-control">Распаковать</button>
+  <button id="music-toggle" class="sr-only" aria-pressed="false" aria-label="Радио, включить или выключить музыку"></button>
+  <button id="next" class="desk-control" hidden><span>Заказать новый<br> компьютер</span></button>
+ </div>
+ <section id="part-info" class="part-info" aria-label="Подсказка по сборке" aria-live="polite" hidden><strong id="part-name"></strong><div class="note-body"><p id="part-function"></p><p id="part-message" class="part-message" hidden></p></div></section>
+ <div id="hover-name" aria-hidden="true" hidden></div>
+</div>
+<div id="fallback" hidden><p>Для сборки нужен браузер с поддержкой 3D</p></div>
+<aside id="tray" class="keyboard-parts"><div id="modules" role="group" aria-label="Детали на верстаке"></div></aside>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<div id="progress-status" class="sr-only"></div>
+</main><script>__SCRIPT__</script></body></html>
