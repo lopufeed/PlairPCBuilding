@@ -43,10 +43,14 @@ const clamp=THREE.MathUtils.clamp;
 const rejectionDuration=340;
 export const isPortraitBench=aspect=>aspect<.76;
 
-export function benchCameraPose(aspect,fov){
+export function benchCameraPose(aspect,fov,azimuth){
  const target=new THREE.Vector3(0,.54,.24);
  const portrait=isPortraitBench(aspect);
  const direction=(portrait?new THREE.Vector3(-1,4.15,.24):new THREE.Vector3(-.035,4.2,1)).normalize();
+ if(azimuth!==undefined){
+  const radius=Math.hypot(direction.x,direction.z);
+  direction.x=radius*Math.sin(azimuth);direction.z=radius*Math.cos(azimuth);
+ }
  const right=new THREE.Vector3(0,1,0).cross(direction).normalize();
  const up=direction.clone().cross(right);
  const distance=(roomSize.ceiling-.38-target.y)/direction.y;

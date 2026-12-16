@@ -148,7 +148,8 @@ const guideMaterial=new THREE.LineBasicMaterial({color:0xffbc60,transparent:true
 let engine,pieces=[],order=[],selected=null,running=false,finished=false,drag=null,speed=0,angle=0,last=0,frame=0;
 let rainTimer=null;
 let hoverPointer=null,hoverButton=null,focusedPart=null,sceneTap=null;
-let packing='closed',opening=null,boxTap=null;
+let packing='closed',opening=null,boxTap=null,pendingTouch=null;
+const touchScreen=matchMedia('(pointer: coarse)');
 const errors=new Set();
 let wrongChoice=null,misses=0,placementMessage='';
 let score=0,feedback=null,best=0;
@@ -215,7 +216,7 @@ function startProject(){
  wrongChoice=null;misses=0;errors.clear();placementMessage='';
  score=0;feedback=null;seating=null;
  deskTap=null;
- packing='closed';opening=null;boxTap=null;unboxing.animate(0);
+ packing='closed';opening=null;boxTap=null;pendingTouch=null;unboxing.animate(0);
  bootAt=null;bootReady=false;relayPlayed=false;workLight.intensity=1.85;bounce.intensity=.58;
  music.volume=radioVolume;
  for(const preview of previews.values())scene.remove(preview);
@@ -814,12 +815,18 @@ for(const button of [assemblyButton,radioButton]){
 renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.button!==0)return;
  if(cameraMove&&packing==='unpacked'&&!closeupView&&!finished&&!returningToBench(performance.now())){e.stopImmediatePropagation();return;}
+ if(e.pointerType==='touch'&&!e.isPrimary){pendingTouch=null;sceneTap=null;deskTap=null;boxTap=null;return;}
  const aim=rayAt(e);
  const loose=packing==='unpacked'&&!finished?pickLoosePart(aim):null;
  if(!loose&&hitsRadio(aim)){sceneTap=null;deskTap={id:e.pointerId,x:e.clientX,y:e.clientY};return;}
  const decor=!loose&&roomSwitchAt(aim);
  if(decor){sceneTap=null;deskTap={id:e.pointerId,x:e.clientX,y:e.clientY,decor};return;}
  if(packing!=='unpacked'||finished)return;
+ // Let OrbitControls handle swipes across loose parts. Only a tap counts as a guess.
+ if(e.pointerType==='touch'&&loose&&loose.id!==nextAssemblyTask(pieces)?.id){
+  if(e.isPrimary)pendingTouch={id:e.pointerId,x:e.clientX,y:e.clientY,part:loose};
+  return;
+ }
  if(loose){beginDrag(loose,e,true);return;}
  const hit=pieceHit(aim);
  const preview=selected?previews.get(selected.id):null;
@@ -836,6 +843,11 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  if(selected&&!selected.installed)sceneTap={id:e.pointerId,x:e.clientX,y:e.clientY};
 },true);
 renderer.domElement.addEventListener('pointerup',e=>{
+ if(pendingTouch?.id===e.pointerId){
+  const tap=pendingTouch;pendingTouch=null;
+  if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=8)select(tap.part);
+  return;
+ }
  const tap=sceneTap;sceneTap=null;
  if(!tap||tap.id!==e.pointerId||drag?.moved||!selected||selected.installed||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>5)return;
  const home=selected.home.clone().add(engine.root.position);
@@ -847,7 +859,10 @@ renderer.domElement.addEventListener('pointerup',e=>{
   seat(selected,aim.intersectsBox(selected.targetBounds));
  }
 },true);
-renderer.domElement.addEventListener('pointercancel',()=>{sceneTap=null;});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(pendingTouch?.id===e.pointerId&&Math.hypot(e.clientX-pendingTouch.x,e.clientY-pendingTouch.y)>8)pendingTouch=null;
+},true);
+renderer.domElement.addEventListener('pointercancel',()=>{sceneTap=null;pendingTouch=null;});
 renderer.domElement.addEventListener('pointerdown',e=>{
  if(deskTap||packing!=='closed'||e.button!==0)return;
  const hit=rayAt(e).intersectObject(unboxing.root,true).find(result=>result.object.visible);
@@ -980,6 +995,12 @@ function updateRoomCamera(){
  cameraDirection.subVectors(camera.position,controls.target);
  const distance=cameraDirection.length();
  const available=roomCameraDistance(controls.target,cameraDirection.normalize());
+ // Fit the long edge of the desk as it turns across a narrow screen. Pinch zoom
+ // still changes the orbit radius independently of the framing angle.
+ if(isPortraitBench(camera.aspect)&&packing==='unpacked'&&!closeupView&&!finished){
+  const azimuth=Math.atan2(cameraDirection.x,cameraDirection.z);
+  setCameraFov(benchCameraPose(camera.aspect,detailFov,azimuth).fov);
+ }
  if(distance>available){
   camera.position.copy(controls.target).addScaledVector(cameraDirection,available);
   camera.lookAt(controls.target);
@@ -998,11 +1019,15 @@ function currentCameraPose(){
 }
 function limitCameraOrbit({target,position}=fitPoseInRoom(currentCameraPose())){
  const azimuth=Math.atan2(position.x-target.x,position.z-target.z);
- const halfArc=THREE.MathUtils.degToRad(closeupView||finished ? 12 : isPortraitBench(camera.aspect) ? 11 : 16);
+ const mobile=isPortraitBench(camera.aspect)||touchScreen.matches;
+ const overview=mobile&&!closeupView&&!finished;
+ const centre=overview?0:azimuth;
+ const halfArc=THREE.MathUtils.degToRad(overview?(packing==='closed'?48:90):closeupView||finished?12:16);
+ controls.rotateSpeed=overview&&packing==='unpacked'?Math.max(.65,.66/camera.aspect):.65;
  controls.minDistance=closeupView?2:6;
  controls.maxDistance=Math.max(controls.minDistance,position.distanceTo(target)*(closeupView?1.18:1.13));
- controls.minAzimuthAngle=azimuth-halfArc;
- controls.maxAzimuthAngle=azimuth+halfArc;
+ controls.minAzimuthAngle=centre-halfArc;
+ controls.maxAzimuthAngle=centre+halfArc;
 }
 function fitCamera(){
  cameraMove=null;
