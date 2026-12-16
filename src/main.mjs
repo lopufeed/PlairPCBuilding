@@ -1,3 +1,4 @@
+import {t,localizePage} from './locale.mjs';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -28,6 +29,7 @@ import {rainTapSound,padSound,seatSound,bootBeep,rainLevel,prepareLatchSound,pla
 import {setupBackgroundMusic} from './background-music.mjs';
 import {follow} from './model.mjs';
 import {shuffle,canSeat,complete,snapRadius,blueprintEdges} from './assembly-model.mjs';
+localizePage();
 const $=s=>document.querySelector(s),host=$('#viewport');
 const music=$('#background-music');
 setupBackgroundMusic($('#app'),music,$('#music-toggle'));
@@ -158,12 +160,12 @@ let seating=null;
 let deskTap=null;
 let bootAt=null,bootReady=false,relayPlayed=false;
 const closeups={
- ram:{lift:memoryLift,aim:'memory',clicks:[203,239],pitch:[.98,1.13],done:255,status:'Память защёлкнулась'},
- cpu:{lift:cpuLift,aim:'cpu',clicks:[304],pitch:[.87],done:320,status:'Рычаг закрыт'},
- cooler:{lift:coolerLift,aim:'cooler',clicks:[242],pitch:[.78],done:250,status:'Кулер закреплён'},
- gpu:{lift:graphicsCardLift,aim:'gpu',clicks:[240],pitch:[.92],done:248,status:'Видеокарта закреплена'},
- ssd:{aim:'ssd',clicks:[830],pitch:[1.15],done:835,status:'SSD закреплён'},
- powerCable:{lift:powerCableLift,aim:'powerCable',clicks:[224],pitch:[1.04],done:245,status:'Питание подключено'}
+ ram:{lift:memoryLift,aim:'memory',clicks:[203,239],pitch:[.98,1.13],done:255,status:t('Память защёлкнулась','RAM clicked into place')},
+ cpu:{lift:cpuLift,aim:'cpu',clicks:[304],pitch:[.87],done:320,status:t('Рычаг закрыт','Lever locked')},
+ cooler:{lift:coolerLift,aim:'cooler',clicks:[242],pitch:[.78],done:250,status:t('Кулер закреплён','Cooler secured')},
+ gpu:{lift:graphicsCardLift,aim:'gpu',clicks:[240],pitch:[.92],done:248,status:t('Видеокарта закреплена','Graphics card secured')},
+ ssd:{aim:'ssd',clicks:[830],pitch:[1.15],done:835,status:t('SSD закреплён','SSD secured')},
+ powerCable:{lift:powerCableLift,aim:'powerCable',clicks:[224],pitch:[1.04],done:245,status:t('Питание подключено','Power connected')}
 };
 const previews=new Map();
 let closeupView=null,cameraMove=null,installation=null;
@@ -208,8 +210,8 @@ function placementOutlines(part){
  line.renderOrder=10;
  return [line];
 }
-document.fonts.load('16px "Roboto Mono"','Сборка').catch(()=>{});
-document.fonts.load('16px Gnocchi','Сборка').catch(()=>{});
+document.fonts.load('16px "Roboto Mono"',t('Сборка','Assembly')).catch(()=>{});
+document.fonts.load('16px Gnocchi',t('Сборка','Assembly')).catch(()=>{});
 function startProject(){
  refreshQuestions();workshop.userData.resetPicture();workshop.userData.decor.reset();setVinyl(false);
  drag=null;sceneTap=null;controls.enabled=true;targetGuide.clear();
@@ -371,11 +373,11 @@ function updatePartInfo(){
  if(packing!=='unpacked'||finished){note.hidden=true;return;}
  const task=nextAssemblyTask(pieces);
  const part=selected||installation?.part;
- const name=part?.name||(task?'Найди деталь':'');
+ const name=part?.name||(task?t('Найди деталь','Find the part'):'');
  const description=part?.description||task?.clue||'';
  let message='';
  if(selected)message=placementMessage||blockedBy(selected);
- else if(!part&&task&&misses===1&&wrongChoice)message=wrongChoice.name+' — '+wrongChoice.description.toLowerCase();
+ else if(!part&&task&&misses===1&&wrongChoice)message=wrongChoice.name+' — '+wrongChoice.description.replace(/^./,letter=>letter.toLowerCase());
  else if(!part&&task&&misses>=2)message=task.hint;
  note.hidden=!name&&!description&&!message;
  note.classList.toggle('is-question',!!task&&!part);
@@ -394,9 +396,9 @@ function updatePartInfo(){
 }
 function installed(id){return pieces.some(p=>p.id===id&&p.installed);}
 function blockedBy(part){
- if(closeups[part.id]&&!installed('board'))return 'Сначала поставь плату';
- if(part.id==='cooler'&&!installed('cpu'))return 'Сначала закрепи процессор';
- if(part.id==='powerCable'&&!installed('power'))return 'Сначала поставь блок питания';
+ if(closeups[part.id]&&!installed('board'))return t('Сначала поставь плату','Install the motherboard first');
+ if(part.id==='cooler'&&!installed('cpu'))return t('Сначала закрепи процессор','Secure the CPU first');
+ if(part.id==='powerCable'&&!installed('power'))return t('Сначала поставь блок питания','Install the power supply first');
  return '';
 }
 function updatePreviews(){
@@ -417,13 +419,13 @@ function ui(){
  updatePreviews();
  updateGuide();
  assemblyButton.hidden=unpacked&&(!closeupView||finished);assemblyButton.disabled=packing==='opening';
- assemblyButton.textContent=unpacked?'К столу':'Распаковать';
+ assemblyButton.textContent=unpacked?t('К столу','Back to the workbench'):t('Распаковать','Unpack');
  assemblyButton.classList.toggle('sr-only',!unpacked);
  $('#tray').hidden=!unpacked||finished;
  $('#next').hidden=!bootReady;
  const installedCount=pieces.filter(p=>p.installed).length;
  desk.setScore(unpacked?score:null,best);
- $('#progress-status').textContent=unpacked?`Счёт ${score}`:'';
+ $('#progress-status').textContent=unpacked?t('Счёт ','Score ')+score:'';
  for(const b of $('#modules').children){const p=pieces.find(p=>p.id===b.dataset.part);b.classList.toggle('selected',selected===p);b.classList.toggle('installed',p.installed);b.setAttribute('aria-disabled',String(p.installed));b.setAttribute('aria-pressed',String(selected===p));}
  host.dataset.mode=unpacked?'assembly':'unboxing';host.dataset.total=pieces.length;host.dataset.installed=installedCount;host.dataset.running=running;host.dataset.complete=finished;host.dataset.selected=selected?.id||'';
  host.dataset.score=score;
@@ -434,7 +436,7 @@ function select(p){
  if(packing!=='unpacked'||finished||p.installed||installation)return false;
  if(nextAssemblyTask(pieces)?.id!==p.id){
   if(!selected){misses++;errors.add(p.id);wrongChoice=p;}
-  else placementMessage='Установи выбранную деталь';
+  else placementMessage=t('Установи выбранную деталь','Install the selected part first');
   if(!reduced.matches)bench.reject(p,performance.now());
   const object=bench.objectFor(p);
   if(object)markFeedback(object,'wrong');
@@ -563,7 +565,7 @@ function syncHover(now,hinted){
  const highlight=object?.userData.highlight?.();
  if(highlight)outline.selectedObjects=highlight;
  else if(outline.selectedObjects.length>1||(outline.selectedObjects[0]??null)!==object)outline.selectedObjects=object?[object]:[];
- const label=boxHovered?'Распаковать':part?.name||(hoverPointer&&button===radioButton?(music.paused||vinyl?'Включить музыку':'Выключить музыку'):'');
+ const label=boxHovered?t('Распаковать','Unpack'):part?.name||(hoverPointer&&button===radioButton?(music.paused||vinyl?t('Включить музыку','Play music'):t('Выключить музыку','Turn off music')):'');
  hoverName.hidden=!label;
  if(label){
   if(hoverName.textContent!==label)hoverName.textContent=label;
@@ -631,7 +633,7 @@ function endSeating(){
  part.obj.position.copy(part.home);
  seating=null;
  markFeedback(part.obj,'seated');seatSound(part.id,pitch);
- report(`${part.name} на месте`);
+ report(part.name+t(' на месте',' installed'));
 }
 function animateSeating(now){
  if(!seating)return;
@@ -645,7 +647,7 @@ function finishIfReady(){
  finished=true;running=true;bootAt=performance.now();focusedPart=null;hoverPointer=null;
  closeupView=null;showMonitor(true);
  moveCamera(bootCameraPose(camera.aspect,detailFov),620);
- report('ПК запускается');ui();
+ report(t('ПК запускается','PC starting up'));ui();
 }
 function animateBoot(now){
  if(bootAt===null||bootReady)return;
@@ -662,7 +664,7 @@ function animateBoot(now){
   music.volume=radioVolume;
   best=Math.max(best,score);
   try{localStorage.setItem('pc.best',String(best))}catch{}
-  bootReady=true;report(`Счёт ${score}`);ui();
+  bootReady=true;report(t('Счёт ','Score ')+score);ui();
  }
 }
 function endInstallation(){
@@ -902,7 +904,7 @@ function finishUnboxing(){
  const chassis=pieces.find(part=>part.id==='chassis');
  chassis.installed=true;chassis.obj.visible=true;
 
- ui();fitCamera();report('Корпус на столе');kick();
+ ui();fitCamera();report(t('Корпус на столе','Chassis on the workbench'));kick();
 }
 function animateUnboxing(now){
  if(!opening)return;

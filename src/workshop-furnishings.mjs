@@ -1,3 +1,4 @@
+import {t} from './locale.mjs';
 import photoOne from './photo-one.png';
 import photoTwo from './photo-two.png';
 import * as THREE from 'three';
@@ -183,7 +184,7 @@ export function makeWorkshopFurnishings(wall,window){
  const ctx=page.getContext('2d');
  ctx.fillStyle='#ffedc9';ctx.fillRect(0,0,256,304);
  ctx.fillStyle='#ba5345';ctx.fillRect(0,0,256,72);
- ctx.font='bold 34px sans-serif';ctx.fillStyle='#fff3ce';ctx.fillText('ДЕКАБРЬ',38,48);
+ ctx.font='bold 34px sans-serif';ctx.fillStyle='#fff3ce';ctx.fillText(t('ДЕКАБРЬ','DECEMBER'),38,48);
  ctx.font='bold 20px monospace';ctx.textAlign='center';
  for(let i=1;i<=31;i++){
   const px=29+i%7*33,py=107+Math.floor(i/7)*42;

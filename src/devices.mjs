@@ -1,3 +1,4 @@
+import {t} from './locale.mjs';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {softBox} from './soft-box.mjs';
@@ -46,7 +47,7 @@ function computer(){
  casePlastic.userData.keepFinish=true;
  const brushedSteel=new T.MeshStandardMaterial({color:0xabbac3,metalness:.56,roughness:.41});
  brushedSteel.userData.keepFinish=true;
- let g=part('chassis','Шасси компьютера');const chassis=g;
+ let g=part('chassis',t('Шасси компьютера','PC chassis'));const chassis=g;
  k.mesh(g,new RoundedBoxGeometry(4.43,.30,3.04,2,.07),'dark',[0,.24,-.08]);
  k.mesh(g,new RoundedBoxGeometry(4.36,.27,.25,2,.06),casePlastic,[0,.36,1.31]);
  for(const x of [-1.76,1.76])for(const z of [-1.15,1.03]){
@@ -62,32 +63,32 @@ function computer(){
  box(fascia,[-1.18,1.25,1.425],[1.22,.041,.012],'steel');
  for(let i=0;i<11;i++)box(fascia,[.52+i*.125,1.17,1.416],[.053,.39,.018],'dark');
 
- g=part('board','Системная плата');const board=g;box(g,[0,.79,-.35],[3.6,.09,2.2],'teal');for(let i=0;i<18;i++){const x=-1.5+(i%6)*.55,z=-1+(i/6|0)*.65;if(x<-1.2||(x>=0&&z<-.2)||(Math.abs(x+.53)<.7&&Math.abs(z+.38)<.77)||(z>.25&&x<.7))continue;box(g,[x,.87,z],[.32,.08,.28],'black');for(let j=0;j<4;j++)box(g,[x-.17+j*.1,.87,z+.18],[.025,.04,.1],'brass');}
+ g=part('board',t('Системная плата','Motherboard'));const board=g;box(g,[0,.79,-.35],[3.6,.09,2.2],'teal');for(let i=0;i<18;i++){const x=-1.5+(i%6)*.55,z=-1+(i/6|0)*.65;if(x<-1.2||(x>=0&&z<-.2)||(Math.abs(x+.53)<.7&&Math.abs(z+.38)<.77)||(z>.25&&x<.7))continue;box(g,[x,.87,z],[.32,.08,.28],'black');for(let j=0;j<4;j++)box(g,[x-.17+j*.1,.87,z+.18],[.025,.04,.1],'brass');}
  for(const x of [-1.69,1.69])for(const z of [-1.34,.62]){
   cyl(board,[x,.841,z],.063,.012,'brass','y',.063,12);
   cyl(board,[x,.851,z],.031,.01,'dark','y',.031,10);
  }
  for(let i=0;i<4;i++)box(board,[1.36,.839,-1.34+i*.046],[i===0?.34:.21,.006,.018],'ivory');
- const cpu=makeCpuSocket(k,board,part('cpu','Процессор'));
- const cooler=makeCpuCooler(k,board,part('cooler','Кулер'),cpu.chipCenter);
- const memory=makeMemorySlot(k,board,part('ram','Оперативная память'));
- const gpu=makeGraphicsCard(k,board,part('gpu','Видеокарта'));
- g=part('power','Блок питания');box(g,[1.25,1.05,.55],[1.15,.65,.85],brushedSteel);for(let i=0;i<9;i++)box(g,[.8+i*.11,1.39,.55],[.025,.012,.65],'dark');
+ const cpu=makeCpuSocket(k,board,part('cpu',t('Процессор','Processor')));
+ const cooler=makeCpuCooler(k,board,part('cooler',t('Кулер','CPU cooler')),cpu.chipCenter);
+ const memory=makeMemorySlot(k,board,part('ram',t('Оперативная память','RAM')));
+ const gpu=makeGraphicsCard(k,board,part('gpu',t('Видеокарта','Graphics card')));
+ g=part('power',t('Блок питания','Power supply'));box(g,[1.25,1.05,.55],[1.15,.65,.85],brushedSteel);for(let i=0;i<9;i++)box(g,[.8+i*.11,1.39,.55],[.025,.012,.65],'dark');
  box(g,[1.25,1.05,.979],[1.04,.52,.028],'dark');
  box(g,[1.25,1.05,.996],[.43,.31,.022],'brass');
  for(const x of [.83,1.67])for(const y of [.88,1.22])cyl(g,[x,y,1],.032,.022,'bright','z');
- const powerCable=makePowerCable(k,board,g,part('powerCable','Кабель питания платы'));
- const ssd=makeM2Ssd(k,board,part('ssd','SSD M.2'));
- g=part('lid','Крышка корпуса');
+ const powerCable=makePowerCable(k,board,g,part('powerCable',t('Кабель питания платы','Motherboard power cable')));
+ const ssd=makeM2Ssd(k,board,part('ssd',t('SSD M.2','M.2 SSD')));
+ g=part('lid',t('Крышка корпуса','Case cover'));
  k.mesh(g,new RoundedBoxGeometry(4.43,.15,3.04,2,.055),casePlastic,[0,1.695,-.08]);
  for(const side of [-1,1]){
   for(let i=0;i<10;i++)box(g,[side*1.65,1.772,-.99+i*.138],[.55,.008,.058],'dark');
   for(const z of [-1.36,1.20])cyl(g,[side*1.98,1.772,z],.05,.012,'steel','y',.05,10);
  }
- g=part('stand','Подставка монитора');
+ g=part('stand',t('Подставка монитора','Monitor stand'));
  k.mesh(g,new RoundedBoxGeometry(2,.12,1.30,2,.05),'ivory',[0,1.83,-.60]);
  cyl(g,[0,2.02,-.56],.40,.26,'dark','y',.34);
- g=part('crt','Кинескоп');
+ g=part('crt',t('Кинескоп','Picture tube'));
  const enamel=new T.MeshStandardMaterial({color:0x556080,roughness:.65});
  k.mesh(g,new RoundedBoxGeometry(3.2,2.2,1.24,2,.16),enamel,[0,3,-.48]);
  k.mesh(g,new RoundedBoxGeometry(3.18,2.18,.16,2,.075),'dark',[0,3,.18]);
@@ -99,10 +100,10 @@ function computer(){
   for(const y of [2.02,3.98])cyl(g,[side*1.52,y,.261],.037,.012,'brass','z');
  }
  for(let i=0;i<9;i++)box(g,[-.72+i*.18,4.102,-.49],[.085,.014,.61],'dark');
- g=part('bezel','Рамка экрана');for(const x of [-1.7,1.7])box(g,[x,3,.36],[.28,2.55,.35],'ivory');for(const y of [1.82,4.18])box(g,[0,y,.36],[3.6,.22,.35],'ivory');for(let i=0;i<7;i++)box(g,[1.69,2.12+i*.12,.54],[.17,.025,.02],'dark');
- const boot=makeBootIndicators(k,chassis,part('display','Экран'));
+ g=part('bezel',t('Рамка экрана','Screen bezel'));for(const x of [-1.7,1.7])box(g,[x,3,.36],[.28,2.55,.35],'ivory');for(const y of [1.82,4.18])box(g,[0,y,.36],[3.6,.22,.35],'ivory');for(let i=0;i<7;i++)box(g,[1.69,2.12+i*.12,.54],[.17,.025,.02],'dark');
+ const boot=makeBootIndicators(k,chassis,part('display',t('Экран','Screen')));
  for(const id of ['crt','bezel','display'])k.modules[id].children[0].position.y+=.25;
- g=part('keyboard','Клавиатура');
+ g=part('keyboard',t('Клавиатура','Keyboard'));
  box(g,[0,.139,2.06],[3.6,.25,1.1],'ivory');
  box(g,[0,.266,2.06],[3.33,.025,.97],'dark');
  for(let r=0;r<4;r++)for(let c=0;c<13;c++){

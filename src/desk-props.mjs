@@ -1,3 +1,4 @@
+import {t} from './locale.mjs';
 import * as THREE from 'three';
 import {softBox} from './soft-box.mjs';
 
@@ -48,12 +49,12 @@ function drawComputerSheet(context,score,best){
  if(score!==null){
   context.save();context.translate(171,285);context.rotate(-.07);
   context.textAlign='center';context.fillStyle='#496869';
-  context.font='600 35px "Segoe UI", sans-serif';context.fillText('СЧЁТ',0,-93);
+  context.font='600 35px "Segoe UI", sans-serif';context.fillText(t('СЧЁТ','SCORE'),0,-93);
   context.font='italic 700 102px "Segoe UI", sans-serif';
   context.fillStyle='#365759';context.fillText(String(score),0,0,268);
   context.strokeStyle='#6b8580';context.lineWidth=4;
   context.beginPath();context.moveTo(-124,19);context.quadraticCurveTo(-22,25,120,14);context.stroke();
-  if(best){context.font='600 31px "Segoe UI",sans-serif';context.fillText('РЕКОРД '+best,0,78,278)}
+  if(best){context.font='600 31px "Segoe UI",sans-serif';context.fillText(t('РЕКОРД ','BEST ')+best,0,78,278)}
   context.restore();
  }
 }
